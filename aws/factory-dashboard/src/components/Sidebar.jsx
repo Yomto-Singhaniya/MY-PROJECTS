@@ -2,7 +2,7 @@ import { FACTORIES } from "../data/seed.js";
 
 const ROLE_COLOR = { worker: "#3b82f6", manager: "#f59e0b", owner: "#a855f7" };
 
-export default function Sidebar({ user, activeFactory, setActiveFactory, activeView, setActiveView, onLogout }) {
+export default function Sidebar({ user, activeFactory, setActiveFactory, activeView, setActiveView, onLogout, open }) {
   const factories = user.role === "owner" ? FACTORIES : FACTORIES.filter(f => f.id === user.factory_id);
   const views = ["machines", "charts", "alerts", "handover"];
 
