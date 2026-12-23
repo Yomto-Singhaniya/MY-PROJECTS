@@ -7,7 +7,7 @@ export default function Sidebar({ user, activeFactory, setActiveFactory, activeV
   const views = ["machines", "charts", "alerts", "handover"];
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${open ? " open" : ""}`}>
       <div className="sidebar-brand">🏭 Shift HQ</div>
 
       <div className="sidebar-user">
