@@ -1,0 +1,16 @@
+{
+  "name": "factory-dashboard",
+  "deploy": {
+    "install": "npm install",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Factory Shift Dashboard",
+      "emailAndPassword": { "enabled": true },
+      // local run trusts its own dev server; list other origins here if needed
+      "trustedOrigins": []
+    }
+  }
+}
