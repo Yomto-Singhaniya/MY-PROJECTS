@@ -2,7 +2,7 @@
 
 A role-scoped factory operations dashboard for shift managers, floor workers, and corporate owners. Live at:
 
-**https://main--factory-dashboard.amplify.app** (production)
+**https://factory-dashboard.amplify.app** (production)
 
 ---
 
