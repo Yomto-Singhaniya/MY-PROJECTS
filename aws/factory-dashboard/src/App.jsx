@@ -46,6 +46,12 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
+  // Lock page scroll while mobile sidebar is open
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", sidebarOpen);
+    return () => document.body.classList.remove("menu-open");
+  }, [sidebarOpen]);
+
   async function handleLogout() {
     await backend().auth.signOut().catch(() => {});
     setUser(null);
@@ -113,7 +119,7 @@ export default function App() {
         open={sidebarOpen}
       />
 
-      {sidebarOpen && <div className="overlay" onClick={() => setSidebarOpen(false)} />}
+      <div className={`overlay${sidebarOpen ? " open" : ""}`} onClick={() => setSidebarOpen(false)} style={sidebarOpen ? { touchAction: "none" } : undefined} />
 
       <main className="main-content">
         <div className="page-header">
