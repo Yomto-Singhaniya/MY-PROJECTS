@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { FACTORIES, MACHINES, liveReadings } from "./data/seed.js";
-import Login    from "./components/Login.jsx";
-import Sidebar  from "./components/Sidebar.jsx";
-import MachineCard  from "./components/MachineCard.jsx";
-import Charts       from "./components/Charts.jsx";
-import AlertBanner  from "./components/AlertBanner.jsx";
-import Handover     from "./components/Handover.jsx";
+import { backend } from "./lib/backend.js";
+import { FACTORIES, MACHINES, liveReadings } from "./data/seed.js"; // static fallback for charts/readings
+import Login       from "./components/Login.jsx";
+import Sidebar     from "./components/Sidebar.jsx";
+import MachineCard from "./components/MachineCard.jsx";
+import Charts      from "./components/Charts.jsx";
+import AlertBanner from "./components/AlertBanner.jsx";
+import Handover    from "./components/Handover.jsx";
 import "./App.css";
 
 let alertSeq = 1;
@@ -18,39 +19,55 @@ export default function App() {
   const [alerts,        setAlerts]        = useState([]);
   const [sidebarOpen,   setSidebarOpen]   = useState(false);
 
-  // Set default factory when user logs in
-  const handleLogin = useCallback((u) => {
-    setUser(u);
-    setActiveFactory(u.factory_id ?? "f1");
+  // factories / machines come from the DB; seed.js values used as static fallback
+  // for the live-readings simulator (which doesn't touch the DB).
+  const [dbFactories, setDbFactories] = useState(FACTORIES);
+  const [dbMachines,  setDbMachines]  = useState([]);
+
+  const handleLogin = useCallback(async (profile) => {
+    setUser(profile);
+    setActiveFactory(profile.factory_id ?? "f1");
     setActiveView("machines");
     setAlerts([]);
+
+    // Load factories and machines the user is allowed to see (RLS enforces access)
+    const b = backend();
+    const [{ data: factories }, { data: machines }] = await Promise.all([
+      b.from("factories").select("id, name, location").order("id"),
+      b.from("machines").select("id, factory_id, name, bay").order("id"),
+    ]);
+    if (factories) setDbFactories(factories);
+    if (machines)  setDbMachines(machines);
   }, []);
 
-  // Refresh readings every 2 s
+  // Refresh simulated sensor readings every 2 s (unchanged from Phase 1)
   useEffect(() => {
     const id = setInterval(() => setReadings(liveReadings()), 2000);
     return () => clearInterval(id);
   }, []);
 
+  async function handleLogout() {
+    await backend().auth.signOut().catch(() => {});
+    setUser(null);
+    setDbMachines([]);
+  }
+
   if (!user) return <Login onLogin={handleLogin} />;
 
-  // Visible factories
-  const visibleFactories = user.role === "owner" && activeFactory === "all"
-    ? FACTORIES
-    : FACTORIES.filter(f => f.id === (user.factory_id ?? activeFactory));
+  // ── derived view state ──────────────────────────────────────────────────────
+  const displayFactory = activeFactory === "all" ? (dbFactories[0]?.id ?? "f1") : activeFactory;
 
-  const displayFactory = activeFactory === "all" ? "f1" : activeFactory;
-  const visibleMachines = MACHINES.filter(m =>
+  const visibleMachines = dbMachines.filter(m =>
     user.role === "owner"
       ? (activeFactory === "all" || m.factory_id === activeFactory)
       : m.factory_id === user.factory_id
   );
 
-  // Filter alerts to visible factory
   const visibleAlerts = user.role === "owner"
     ? alerts
     : alerts.filter(a => a.factory_id === user.factory_id);
 
+  // ── actions ─────────────────────────────────────────────────────────────────
   function simulateOverheat(machine) {
     const alert = {
       id:         alertSeq++,
@@ -71,7 +88,7 @@ export default function App() {
     );
   }
 
-  const canCheck = user.role === "worker" || user.role === "manager";
+  const canCheck    = user.role === "worker" || user.role === "manager";
   const canSimulate = user.role === "manager" || user.role === "owner";
 
   return (
@@ -87,11 +104,12 @@ export default function App() {
 
       <Sidebar
         user={user}
+        factories={dbFactories}
         activeFactory={activeFactory}
         setActiveFactory={setActiveFactory}
         activeView={activeView}
         setActiveView={(v) => { setActiveView(v); setSidebarOpen(false); }}
-        onLogout={() => setUser(null)}
+        onLogout={handleLogout}
         open={sidebarOpen}
       />
 
@@ -103,13 +121,15 @@ export default function App() {
             {{ machines: "⚙️ Machines", charts: "📊 Charts", alerts: "🚨 Alerts", handover: "📋 Handover" }[activeView]}
           </h1>
           <span className="factory-label">
-            {activeFactory === "all" ? "All Factories" : FACTORIES.find(f => f.id === displayFactory)?.name}
+            {activeFactory === "all"
+              ? "All Factories"
+              : dbFactories.find(f => f.id === displayFactory)?.name}
           </span>
         </div>
 
         {activeView === "machines" && (
           activeFactory === "all"
-            ? FACTORIES.map(f => (
+            ? dbFactories.map(f => (
                 <div key={f.id} className="factory-group">
                   <h2 className="factory-group-heading">{f.name} — {f.location}</h2>
                   <div className="machines-grid">

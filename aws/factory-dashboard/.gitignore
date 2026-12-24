@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Amplify Gen 3 — local machine state and secrets (never commit these)
+amplify.local.json
+.secrets/
+/.amplify/
+
+/amplify.local.json

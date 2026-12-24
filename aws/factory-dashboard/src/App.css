@@ -228,6 +228,28 @@
 .user-factory { font-size: 0.72rem; color: var(--blue); margin-top: 1px; }
 .login-note { font-size: 0.75rem; color: var(--muted); text-align: center; }
 
+.login-tabs { display: flex; gap: 8px; }
+.login-tab {
+  flex: 1; padding: 8px; border-radius: 8px; cursor: pointer;
+  background: var(--surf2); border: 1px solid var(--border); color: var(--muted);
+  font-size: 0.85rem; transition: border-color .15s, color .15s;
+}
+.login-tab.active { border-color: var(--blue); color: var(--text); }
+.login-tab:hover  { border-color: var(--blue); }
+
+.manual-login-form { display: flex; flex-direction: column; gap: 10px; }
+.manual-login-form input {
+  background: var(--surf2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; color: var(--text); font-size: 0.95rem; outline: none;
+}
+.manual-login-form input:focus { border-color: var(--blue); }
+
+.login-error {
+  font-size: 0.8rem; color: var(--crit);
+  background: var(--crit-dim); border: 1px solid var(--crit);
+  border-radius: 8px; padding: 8px 12px;
+}
+
 /* ── Mobile ───────────────────────────────────────────────── */
 @media (max-width: 700px) {
   .topbar  { display: flex; }

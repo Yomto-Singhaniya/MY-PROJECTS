@@ -1,9 +1,6 @@
-import { FACTORIES } from "../data/seed.js";
-
 const ROLE_COLOR = { worker: "#3b82f6", manager: "#f59e0b", owner: "#a855f7" };
 
-export default function Sidebar({ user, activeFactory, setActiveFactory, activeView, setActiveView, onLogout, open }) {
-  const factories = user.role === "owner" ? FACTORIES : FACTORIES.filter(f => f.id === user.factory_id);
+export default function Sidebar({ user, factories = [], activeFactory, setActiveFactory, activeView, setActiveView, onLogout, open }) {
   const views = ["machines", "charts", "alerts", "handover"];
 
   return (
@@ -23,7 +20,7 @@ export default function Sidebar({ user, activeFactory, setActiveFactory, activeV
       {user.role === "owner" && (
         <div className="sidebar-section">
           <div className="sidebar-label">Factory</div>
-          {FACTORIES.map(f => (
+          {factories.map(f => (
             <button
               key={f.id}
               className={`sidebar-btn ${activeFactory === f.id ? "active" : ""}`}
