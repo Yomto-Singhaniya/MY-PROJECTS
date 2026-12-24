@@ -29,23 +29,23 @@ export default function MachineCard({ machine, reading, onSimulateOverheat }) {
           <div className="mcard-bay">{machine.bay}</div>
         </div>
         <span className={`spill spill-${s}`}>
-          {s === "ok" ? "● Online" : s === "warning" ? "▲ Warning" : "✕ Critical"}
+          {s === "ok" ? "â— Online" : s === "warning" ? "â–² Warning" : "âœ• Critical"}
         </span>
       </div>
 
       <div className="mcard-metrics">
         <div className="mmetric">
-          <span className="mm-label">🌡 Temp</span>
-          <span className="mm-val">{temp} °C</span>
+          <span className="mm-label">ðŸŒ¡ Temp</span>
+          <span className="mm-val">{temp} Â°C</span>
           <Bar value={temp} max={150} status={s} />
         </div>
         <div className="mmetric">
-          <span className="mm-label">⚡ Load</span>
+          <span className="mm-label">âš¡ Load</span>
           <span className="mm-val">{load}%</span>
           <Bar value={load} status={s} />
         </div>
         <div className="mmetric">
-          <span className="mm-label">📦 Output</span>
+          <span className="mm-label">ðŸ“¦ Output</span>
           <span className="mm-val">{output} u/h</span>
           <Bar value={output} max={300} status={s} />
         </div>
@@ -53,7 +53,7 @@ export default function MachineCard({ machine, reading, onSimulateOverheat }) {
 
       {onSimulateOverheat && (
         <button className="overheat-btn" onClick={() => onSimulateOverheat(machine)}>
-          🔥 Simulate Overheat
+          ðŸ”¥ Simulate Overheat
         </button>
       )}
     </div>

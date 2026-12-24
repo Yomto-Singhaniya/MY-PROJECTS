@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Amplify Gen 3 � local machine state and secrets (never commit these)
+# Amplify Gen 3 - ï¿½ local machine state and secrets (never commit these)
 amplify.local.json
 .secrets/
 /.amplify/
