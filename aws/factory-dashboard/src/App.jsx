@@ -41,7 +41,9 @@ export default function App() {
 
   const displayFactory = activeFactory === "all" ? "f1" : activeFactory;
   const visibleMachines = MACHINES.filter(m =>
-    user.role === "owner" ? m.factory_id === displayFactory : m.factory_id === user.factory_id
+    user.role === "owner"
+      ? (activeFactory === "all" || m.factory_id === activeFactory)
+      : m.factory_id === user.factory_id
   );
 
   // Filter alerts to visible factory
@@ -106,20 +108,38 @@ export default function App() {
         </div>
 
         {activeView === "machines" && (
-          <div className="machines-grid">
-            {visibleMachines.map(m => (
-              <MachineCard
-                key={m.id}
-                machine={m}
-                reading={readings[m.id]}
-                onSimulateOverheat={canSimulate ? simulateOverheat : null}
-              />
-            ))}
-          </div>
+          activeFactory === "all"
+            ? FACTORIES.map(f => (
+                <div key={f.id} className="factory-group">
+                  <h2 className="factory-group-heading">{f.name} — {f.location}</h2>
+                  <div className="machines-grid">
+                    {visibleMachines.filter(m => m.factory_id === f.id).map(m => (
+                      <MachineCard
+                        key={m.id}
+                        machine={m}
+                        reading={readings[m.id]}
+                        onSimulateOverheat={canSimulate ? simulateOverheat : null}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))
+            : (
+                <div className="machines-grid">
+                  {visibleMachines.map(m => (
+                    <MachineCard
+                      key={m.id}
+                      machine={m}
+                      reading={readings[m.id]}
+                      onSimulateOverheat={canSimulate ? simulateOverheat : null}
+                    />
+                  ))}
+                </div>
+              )
         )}
 
         {activeView === "charts" && (
-          <Charts factoryId={displayFactory} />
+          <Charts factoryId={activeFactory === "all" ? "all" : displayFactory} />
         )}
 
         {activeView === "alerts" && (

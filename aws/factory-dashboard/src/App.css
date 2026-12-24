@@ -102,6 +102,17 @@
 }
 
 /* ── Machine grid ─────────────────────────────────────────── */
+.factory-group { margin-bottom: 2rem; }
+.factory-group-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: .75rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--border);
+}
 .machines-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

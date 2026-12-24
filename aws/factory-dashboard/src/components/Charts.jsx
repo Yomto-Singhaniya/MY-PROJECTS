@@ -2,7 +2,7 @@ import {
   LineChart, Line, BarChart, Bar as RBar,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
-import { trendData, MACHINES, attendanceSummary } from "../data/seed.js";
+import { trendData, MACHINES, FACTORIES, attendanceSummary } from "../data/seed.js";
 
 function Panel({ title, children }) {
   return (
@@ -14,48 +14,76 @@ function Panel({ title, children }) {
 }
 
 export default function Charts({ factoryId }) {
-  // Show first machine of the factory for trend charts
-  const machines = MACHINES.filter(m => m.factory_id === factoryId);
-  const demo = machines[0];
-  const trend = demo ? trendData(demo.id) : [];
-  const att   = attendanceSummary(factoryId);
+  const isAll = factoryId === "all";
+
+  // Machines to cover
+  const machines = isAll
+    ? MACHINES
+    : MACHINES.filter(m => m.factory_id === factoryId);
+
+  // For trend charts use the first machine of each relevant factory
+  const trendFactories = isAll ? FACTORIES : FACTORIES.filter(f => f.id === factoryId);
+  const demoMachines = trendFactories.map(f => MACHINES.find(m => m.factory_id === f.id)).filter(Boolean);
+
+  // Attendance — sum across all visible factories
+  const attAgg = trendFactories.reduce(
+    (acc, f) => {
+      const s = attendanceSummary(f.id);
+      return { total: acc.total + s.total, present: acc.present + s.present };
+    },
+    { total: 0, present: 0 }
+  );
 
   const attData = [
-    { name: "Present", value: att.present },
-    { name: "Absent",  value: att.total - att.present },
+    { name: "Present", value: attAgg.present },
+    { name: "Absent",  value: attAgg.total - attAgg.present },
   ];
 
-  // Per-machine output snapshot
+  // Per-machine output snapshot — label includes factory prefix when showing all
   const outputSnap = machines.map(m => ({
-    name: m.name.split(" ").slice(-1)[0], // short label
+    name: isAll
+      ? `${FACTORIES.find(f => f.id === m.factory_id)?.name.replace("Factory ", "")} – ${m.name.split(" ").slice(-1)[0]}`
+      : m.name.split(" ").slice(-1)[0],
     output: trendData(m.id).at(-1).output,
   }));
 
   return (
     <div className="charts-grid">
-      <Panel title={`🌡 Temperature trend — ${demo?.name ?? ""}`}>
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={trend}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2e3348" />
-            <XAxis dataKey="hour" tick={{ fill: "#8892a4", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#8892a4", fontSize: 11 }} unit="°C" />
-            <Tooltip contentStyle={{ background: "#1a1d27", border: "1px solid #2e3348" }} />
-            <Line type="monotone" dataKey="temp" stroke="#ef4444" dot={false} strokeWidth={2} />
-          </LineChart>
-        </ResponsiveContainer>
-      </Panel>
+      {demoMachines.map(demo => {
+        const trend = trendData(demo.id);
+        const factoryName = FACTORIES.find(f => f.id === demo.factory_id)?.name ?? "";
+        return (
+          <Panel key={demo.id} title={`🌡 Temperature trend — ${demo.name}${isAll ? ` (${factoryName})` : ""}`}>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={trend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#2e3348" />
+                <XAxis dataKey="hour" tick={{ fill: "#8892a4", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#8892a4", fontSize: 11 }} unit="°C" />
+                <Tooltip contentStyle={{ background: "#1a1d27", border: "1px solid #2e3348" }} />
+                <Line type="monotone" dataKey="temp" stroke="#ef4444" dot={false} strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </Panel>
+        );
+      })}
 
-      <Panel title={`⚡ Load trend — ${demo?.name ?? ""}`}>
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={trend}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2e3348" />
-            <XAxis dataKey="hour" tick={{ fill: "#8892a4", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#8892a4", fontSize: 11 }} unit="%" />
-            <Tooltip contentStyle={{ background: "#1a1d27", border: "1px solid #2e3348" }} />
-            <Line type="monotone" dataKey="load" stroke="#f59e0b" dot={false} strokeWidth={2} />
-          </LineChart>
-        </ResponsiveContainer>
-      </Panel>
+      {demoMachines.map(demo => {
+        const trend = trendData(demo.id);
+        const factoryName = FACTORIES.find(f => f.id === demo.factory_id)?.name ?? "";
+        return (
+          <Panel key={demo.id} title={`⚡ Load trend — ${demo.name}${isAll ? ` (${factoryName})` : ""}`}>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={trend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#2e3348" />
+                <XAxis dataKey="hour" tick={{ fill: "#8892a4", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#8892a4", fontSize: 11 }} unit="%" />
+                <Tooltip contentStyle={{ background: "#1a1d27", border: "1px solid #2e3348" }} />
+                <Line type="monotone" dataKey="load" stroke="#f59e0b" dot={false} strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </Panel>
+        );
+      })}
 
       <Panel title="📦 Output snapshot (all machines)">
         <ResponsiveContainer width="100%" height={200}>
