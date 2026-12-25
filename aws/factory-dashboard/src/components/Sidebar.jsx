@@ -1,7 +1,9 @@
 const ROLE_COLOR = { worker: "#3b82f6", manager: "#f59e0b", owner: "#a855f7" };
 
 export default function Sidebar({ user, factories = [], activeFactory, setActiveFactory, activeView, setActiveView, onLogout, open }) {
-  const views = ["machines", "charts", "alerts", "handover"];
+  const views = user.role === "worker"
+    ? ["machines", "charts", "alerts", "handover"]
+    : ["machines", "charts", "alerts", "handover", "requests"];
 
   return (
     <aside className={`sidebar${open ? " open" : ""}`}>
@@ -46,7 +48,7 @@ export default function Sidebar({ user, factories = [], activeFactory, setActive
             className={`sidebar-btn ${activeView === v ? "active" : ""}`}
             onClick={() => setActiveView(v)}
           >
-            {{ machines: "⚙️ Machines", charts: "📊 Charts", alerts: "🚨 Alerts", handover: "📋 Handover" }[v]}
+            {{ machines: "⚙️ Machines", charts: "📊 Charts", alerts: "🚨 Alerts", handover: "📋 Handover", requests: "🔧 Requests" }[v]}
           </button>
         ))}
       </div>

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { backend } from "../lib/backend.js";
 
-// Demo accounts — clicking one signs in with real Cognito/email auth.
-// Passwords are set once via scripts/create-demo-users.sh.
+// Demo password is intentionally public — these are seeded demo accounts only.
+const DEMO_PASSWORD = 'DemoPass1!'
+
+// Demo accounts — clicking one signs in with real email auth.
 const DEMO_ACCOUNTS = [
   { email: "raj@alpha.com",   name: "Raj Sharma",  role: "worker",  factory: "Factory Alpha" },
   { email: "priya@alpha.com", name: "Priya Nair",  role: "manager", factory: "Factory Alpha" },
@@ -54,16 +56,7 @@ export default function Login({ onLogin }) {
   }
 
   async function handleDemoClick(account) {
-    const pwd = window.__DEMO_PASSWORD__;
-    if (!pwd) {
-      setError(
-        "Demo password not set. Open the browser console and run:\n" +
-        "  window.__DEMO_PASSWORD__ = 'YourDemoPassword1!'\n" +
-        "then click the button again."
-      );
-      return;
-    }
-    await signIn(account.email, pwd);
+    await signIn(account.email, DEMO_PASSWORD);
   }
 
   async function handleManualSubmit(e) {
@@ -75,7 +68,7 @@ export default function Login({ onLogin }) {
     <div className="login-screen">
       <div className="login-card">
         <h1>🏭 Factory Shift Dashboard</h1>
-        <p className="login-sub">Phase 2 — real sign-in via Amplify Auth</p>
+        <p className="login-sub">Role-based shift &amp; factory operations powered by AWS Amplify</p>
 
         <div className="login-tabs">
           <button
@@ -94,9 +87,6 @@ export default function Login({ onLogin }) {
 
         {mode === "demo" && (
           <>
-            <p className="login-note" style={{ marginBottom: "0.75rem" }}>
-              Set <code>window.__DEMO_PASSWORD__</code> in the console first, then click any account.
-            </p>
             <div className="demo-users">
               {DEMO_ACCOUNTS.map(u => (
                 <button
