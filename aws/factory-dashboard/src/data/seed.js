@@ -61,22 +61,36 @@ function jitter(v, r) {
   return Math.round(v + (Math.random() - 0.5) * r * 2);
 }
 
-export function liveReadings() {
-  return Object.fromEntries(
-    Object.entries(BASELINES).map(([id, b]) => [
+// Default baseline for machines not in BASELINES (e.g. req_* from approved add requests)
+const DEFAULT_BASELINE = { temp: 65, load: 60, output: 100 };
+
+export function liveReadings(machineIds = []) {
+  // Always generate readings for the known baselines
+  const knownEntries = Object.entries(BASELINES).map(([id, b]) => [
+    id,
+    {
+      temp:   jitter(b.temp,   8),
+      load:   Math.min(100, Math.max(0, jitter(b.load,  6))),
+      output: Math.max(0,       jitter(b.output, 12)),
+    },
+  ]);
+  // Also generate readings for any extra IDs (approved add requests, etc.)
+  const extraEntries = machineIds
+    .filter(id => !BASELINES[id])
+    .map(id => [
       id,
       {
-        temp:   jitter(b.temp,   8),
-        load:   Math.min(100, Math.max(0, jitter(b.load,  6))),
-        output: Math.max(0,       jitter(b.output, 12)),
+        temp:   jitter(DEFAULT_BASELINE.temp,   8),
+        load:   Math.min(100, Math.max(0, jitter(DEFAULT_BASELINE.load,  6))),
+        output: Math.max(0, jitter(DEFAULT_BASELINE.output, 12)),
       },
-    ])
-  );
+    ]);
+  return Object.fromEntries([...knownEntries, ...extraEntries]);
 }
 
 // 7-hour trend (one point per hour) for charts
 export function trendData(machineId) {
-  const b = BASELINES[machineId];
+  const b = BASELINES[machineId] ?? DEFAULT_BASELINE;
   return Array.from({ length: 7 }, (_, i) => ({
     hour: `${String(i + 8).padStart(2, "0")}:00`,
     temp:   jitter(b.temp,   10),
