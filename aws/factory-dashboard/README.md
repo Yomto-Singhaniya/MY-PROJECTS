@@ -39,6 +39,59 @@ Factory shift teams have no single view that shows machine health, worker attend
 
 ---
 
+## Workflow
+
+```mermaid
+flowchart TD
+    Login["Sign in with a demo account or email and password"]
+    Profile["Load the signed-in user's role and factory"]
+    Login --> Profile
+
+    Profile --> Worker["Worker"]
+    Profile --> Manager["Manager"]
+    Profile --> Owner["Owner"]
+
+    Worker --> Dashboard["Dashboard"]
+    Manager --> Dashboard
+    Owner --> Dashboard
+
+    Worker --> WorkerViews["View machines and charts for the worker's factory"]
+    Worker --> WorkerAlerts["View alerts"]
+    WorkerViews --> Handover
+    WorkerAlerts --> CheckAlert["Mark an active alert checked"]
+    CheckAlert --> Handover
+
+    Manager --> ManagerViews["View machines and charts for the manager's factory"]
+    Manager --> ManagerRequests["Open Requests"]
+    ManagerViews --> ManagerOverheat{"Simulate overheat"}
+    ManagerOverheat -->|"Manager selects a machine"| CreateAlert["Create an alert for that machine"]
+    CreateAlert --> AlertsView["Open Alerts"]
+    AlertsView --> ManagerCheck["Mark active alerts checked"]
+    ManagerCheck --> Handover
+    ManagerRequests --> MachineRequest["Submit an add or remove machine request"]
+
+    Owner --> OwnerViews["Select a factory or All Factories"]
+    OwnerViews --> Handover
+    OwnerViews --> OwnerOverheat{"Simulate overheat"}
+    OwnerOverheat -->|"Owner selects a machine"| CreateAlert
+    Owner --> OwnerRequests["Open Requests"]
+    OwnerRequests --> ReviewRequests["Review pending machine requests"]
+
+    MachineRequest --> Pending["Request status: pending"]
+    Pending --> ReviewRequests
+    ReviewRequests --> Decision{"Owner decision"}
+    Decision -->|"Approve add"| AddMachine["Create the requested machine"]
+    Decision -->|"Approve remove"| ArchiveMachine["Set archived_at on the selected machine"]
+    Decision -->|"Reject"| Rejected["Request status: rejected"]
+    AddMachine --> RequestsDone["Request status: approved"]
+    ArchiveMachine --> RequestsDone
+    Rejected --> Handover
+    RequestsDone --> Handover
+    Handover["Open Handover for an auto-generated shift summary"]
+```
+
+---
+
 ## Demo logins
 
 Password for all accounts: set `window.__DEMO_PASSWORD__ = 'DemoPass1!'` in the browser console, then click any account on the Demo accounts tab. Or use the Sign in manually tab with the same password.
