@@ -37,7 +37,6 @@ Factory shift teams have no single view that shows machine health, worker attend
 - Removed machines are archived, keeping their history
 - Overheat alerts and shift handover
 
-All factory data is simulated.
 ---
 
 ## Demo logins
