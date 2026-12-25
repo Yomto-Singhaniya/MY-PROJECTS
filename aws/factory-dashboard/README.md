@@ -30,6 +30,14 @@ Factory shift teams have no single view that shows machine health, worker attend
 - **Real authentication** — email-and-password sign-in via Amplify Auth (no mock bypass).
 - **Mobile layout** — fixed full-height sidebar overlay, dark backdrop, page scroll lock, safe-area padding on Sign out.
 
+## Latest features
+- One-click demo logins (made-up accounts only)
+- Role-based access enforced in the database
+- Managers request adding or removing machines; the owner approves or rejects
+- Removed machines are archived, keeping their history
+- Overheat alerts and shift handover
+
+All factory data is simulated.
 ---
 
 ## Demo logins
